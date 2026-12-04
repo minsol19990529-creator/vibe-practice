@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>김민솔 | 자기소개</title>
+<style>
+  :root {
+    --navy: #0f2147;
+    --navy-deep: #0a1731;
+    --navy-soft: #4a5a7d;
+    --gold: #b8912f;
+    --gold-light: #d9bb6a;
+    --ink: #1c2233;
+    --line: #e4e0d4;
+    --paper: #ffffff;
+    --serif: "Noto Serif KR", "Batang", "Georgia", serif;
+    --sans: "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    line-height: 1.8;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  /* 상단 헤더: 짙은 남색 밴드 + 금색 하단선 */
+  header {
+    background: var(--navy-deep);
+    border-bottom: 4px solid var(--gold);
+    color: #fff;
+  }
+  .header-inner, main {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .header-inner { padding: 128px 40px 112px; }
+  .eyebrow, .section-label {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .eyebrow {
+    letter-spacing: 0.32em;
+    color: var(--gold-light);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 48px;
+    height: 2px;
+    background: var(--gold);
+  }
+  h1 {
+    font-size: clamp(3.2rem, 10vw, 5.6rem);
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+  }
+  .tagline {
+    margin-top: 32px;
+    font-size: clamp(1.15rem, 3vw, 1.5rem);
+    color: #c9d1e6;
+    letter-spacing: 0.04em;
+  }
+
+  /* 본문 */
+  main {
+    width: 100%;
+    padding: 112px 40px 128px;
+  }
+  .section-label {
+    letter-spacing: 0.28em;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 1.9rem;
+    color: var(--navy);
+    letter-spacing: 0.02em;
+    padding-bottom: 28px;
+    border-bottom: 2px solid var(--navy);
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 32px;
+    padding: 40px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--navy-soft);
+    padding: 8px 0 0 20px;
+    position: relative;
+  }
+  dt::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 17px;
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+  dd {
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.7;
+  }
+  a {
+    color: var(--navy);
+    text-decoration: none;
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 1px;
+    transition: background 0.2s, color 0.2s;
+  }
+  a:hover, a:focus-visible {
+    background: var(--navy);
+    color: #fff;
+    outline: none;
+  }
+
+  footer {
+    background: var(--navy-deep);
+    border-top: 4px solid var(--gold);
+    color: #8f9bb8;
+    text-align: center;
+    padding: 32px;
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+  }
+
+  @media (max-width: 640px) {
+    .header-inner { padding: 80px 24px 72px; }
+    main { padding: 72px 24px 88px; }
+    dl > div { grid-template-columns: 1fr; gap: 8px; padding: 32px 0; }
+    dd { font-size: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <p class="eyebrow">Self Introduction</p>
+      <h1>김민솔</h1>
+      <p class="tagline">삼육대학교 지능형반도체</p>
+    </div>
+  </header>
+
+  <main>
+    <p class="section-label">Profile</p>
+    <h2 class="section-title">기본 정보</h2>
+    <dl>
+      <div>
+        <dt>소속</dt>
+        <dd>삼육대학교 지능형반도체</dd>
+      </div>
+      <div>
+        <dt>관심 분야</dt>
+        <dd>반도체 영업</dd>
+      </div>
+      <div>
+        <dt>연락처</dt>
+        <dd>
+          <a href="mailto:minsol19990529@gmail.com">minsol19990529@gmail.com</a>
+          <div>010-8685-9870</div>
+        </dd>
+      </div>
+    </dl>
+  </main>
+
+  <footer>&copy; 김민솔</footer>
+</body>
+</html>
