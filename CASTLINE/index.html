@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CASTLINE 시제품 · 웹소설·웹툰 공식 캐릭터 AI 채팅</title>
+<meta name="description" content="틀린 대사를 눌러 지난 약속을 고르면 캐릭터가 바로 고쳐 말하는, CASTLINE의 클릭형 시제품(MVP)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#0E0F14;color:#F2EFE6;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit}
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:32px}
+.intro{max-width:360px}
+.intro .brand{font-size:13px}
+.intro h1{margin:10px 0 12px;font-size:30px;line-height:1.3}
+.intro p{margin:0 0 14px;color:#B5B7C3;line-height:1.65;font-size:15px}
+.intro ol{margin:0 0 18px;padding-left:20px;color:#E7E4DA;line-height:1.8;font-size:15px}
+.intro .note{font-size:12px;color:#8E91A0;border-top:1px solid #262935;padding-top:12px}
+.phone{position:relative;width:390px;height:844px;max-height:calc(100vh - 64px);border-radius:44px;background:#14151C;overflow:hidden;box-shadow:0 0 0 10px #1E2029,0 30px 80px rgba(0,0,0,.55);display:flex;flex-direction:column}
+@media (max-width:860px){.intro{display:none}.stage{padding:0}.phone{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;box-shadow:none}}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.brand{font-size:11px;letter-spacing:.14em;font-weight:700;color:#F0B44C;margin:0}
+.muted{color:#A7A9B6}
+.hd{display:flex;align-items:center;gap:12px;padding:16px 16px 10px;flex:none}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:#1E2029;display:flex;align-items:center;justify-content:center;flex:none}
+.icon-btn:active{background:#2A2D3A}
+.card{padding:14px;border-radius:16px;background:#1E2029}
+.gold{border:1px solid #F0B44C}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.chip-gold{background:rgba(240,180,76,.15);color:#F6CA7A}
+.chip-mint{background:#20352D;color:#8FD9B6}
+.chip-dim{background:#262935;color:#C9CBD6;font-weight:500}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{width:0}
+.demo-tag{margin:0 16px 10px;padding:8px 12px;border-radius:12px;background:#1A1C24;border:1px dashed #333747;font-size:12px;color:#A7A9B6;line-height:1.5}
+/* home */
+.sub{margin:0 16px 14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#2B2414,#1E2029 70%);border:1px solid rgba(240,180,76,.35)}
+.work{margin:0 16px 12px}
+.cover{height:120px;border-radius:14px;overflow:hidden;margin-bottom:12px;position:relative;background:#161B33}
+.char-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #2A2D3A;width:100%;text-align:left}
+.avatar{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+/* chat */
+.scene{margin:0 16px;height:132px;border-radius:18px;overflow:hidden;position:relative;background:#161B33;flex:none}
+.msgs{padding:12px 16px 8px;display:flex;flex-direction:column;gap:10px}
+.divider{align-self:center;font-size:11px;color:#8E91A0;background:#1A1C24;padding:4px 10px;border-radius:999px;margin:4px 0}
+.b{max-width:82%;padding:9px 13px;font-size:14px;line-height:1.55;word-break:keep-all}
+.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:#F0B44C;color:#1A1408}
+.ai{align-self:flex-start;border-radius:16px 16px 16px 4px;background:#262935}
+.wrong{background:#2C2328;border:1px dashed #C76B6B;color:#E7B4B4;cursor:pointer;position:relative}
+.wrong.fixed{text-decoration:line-through;color:#8E6F6F;cursor:default;border-style:solid;border-color:#4A3438}
+.hint{align-self:flex-start;font-size:11px;color:#F29B9B;margin-bottom:-6px;display:flex;align-items:center;gap:6px}
+.pulse{width:8px;height:8px;border-radius:50%;background:#F29B9B;animation:p 1.4s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(242,155,155,.6)}70%{box-shadow:0 0 0 8px rgba(242,155,155,0)}100%{box-shadow:0 0 0 0 rgba(242,155,155,0)}}
+.meta{align-self:flex-start;margin-top:-4px}
+.typing{align-self:flex-start;padding:10px 14px;border-radius:16px;background:#262935;display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#8E91A0;animation:t 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes t{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;flex:none}
+.quick::-webkit-scrollbar{height:0}
+.quick button{flex:none;padding:7px 11px;border-radius:999px;background:#1E2029;border:1px solid #333747;font-size:12px;color:#D7D9E2}
+.composer{display:flex;gap:8px;padding:6px 16px 18px;flex:none}
+.composer input{flex:1;height:46px;border:1px solid #333747;border-radius:14px;background:#1E2029;color:#F2EFE6;font-size:14px;padding:0 14px;outline:none}
+.composer input:focus{border-color:#F0B44C}
+.send{width:46px;height:46px;border-radius:14px;background:#F0B44C;color:#1A1408;font-weight:700;font-size:18px;flex:none}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(5,6,10,.6);display:none;z-index:5}
+.dim.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#1A1C24;border-radius:22px 22px 0 0;padding:10px 16px 22px;transform:translateY(105%);transition:transform .25s ease;z-index:6}
+.sheet.on{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:#3A3E4E;margin:0 auto 12px}
+.opt{width:100%;display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:14px;background:#20232D;margin-bottom:8px;text-align:left}
+.opt:active{background:#2A2D3A}
+.opt.rec{border:1px solid #F0B44C;background:rgba(240,180,76,.08)}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid #555A6B;flex:none;margin-top:2px}
+.opt.rec .radio{border-color:#F0B44C}
+.toast{position:absolute;left:50%;bottom:132px;transform:translate(-50%,20px);max-width:calc(100% - 32px);white-space:normal;text-align:center;opacity:0;background:#20352D;color:#8FD9B6;font-size:13px;font-weight:700;padding:9px 14px;border-radius:999px;transition:all .25s;z-index:9;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* cards & journal */
+.grid2{display:grid;grid-template-columns:64px 1fr;row-gap:7px;column-gap:8px;font-size:13px}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:8px}
+.stepper button{width:34px;height:34px;border-radius:10px;background:#262935;font-size:18px;font-weight:700}
+.ev{padding:14px;border-radius:16px;background:#1E2029}
+.ev.hot{border:1px solid #F0B44C}
+.ev h3{margin:0 0 4px;font-size:15px}
+.ev p{margin:0;font-size:13px;line-height:1.55;color:#C9CBD6}
+.ev textarea{width:100%;min-height:64px;border-radius:10px;border:1px solid #F0B44C;background:#14151C;color:#F2EFE6;padding:8px;font-size:13px;line-height:1.5;resize:vertical}
+.row-btns{display:flex;gap:8px;margin-top:10px}
+.small{padding:6px 10px;border-radius:999px;background:#262935;color:#C9CBD6;font-size:12px}
+.small.primary{background:#F0B44C;color:#1A1408;font-weight:700}
+.big-btn{height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;width:100%}
+</style>
+</head>
+<body>
+<div class="stage">
+  <section class="intro">
+    <p class="brand">CASTLINE · 시제품(MVP)</p>
+    <h1>캐릭터가 지난 약속을 틀리면,<br>고르기만 하면 됩니다</h1>
+    <p>웹소설·웹툰 팬이 좋아하는 작품의 공식 캐릭터들과, 하나의 구독으로 끊기지 않는 이야기를 이어가게 하는 서비스의 클릭형 시제품입니다.</p>
+    <ol>
+      <li>카일 방에서 빨간 점선 대사를 눌러 <b>틀린 대사 고치기</b></li>
+      <li>원작 설정 카드에서 <b>읽은 회차</b>를 바꾸고 "21화에 무슨 일 생겨?" 묻기</li>
+      <li>이야기 기록장에서 <b>사건 고치기·추가</b></li>
+    </ol>
+    <p class="note">실제 AI 대신 미리 정해 둔 대사로 화면 흐름을 보여 줍니다. 작품 『왕실 비행대』와 캐릭터는 시연용으로 지어낸 것입니다.<br>삼육대학교 기업가정신과창업 · 지능형반도체 김민솔</p>
+  </section>
+
+  <div class="phone" id="phone">
+    <div class="toast" id="toast"></div>
+
+    <!-- HOME -->
+    <section class="screen on" id="s-home">
+      <div class="hd">
+        <div style="flex:1">
+          <p class="brand">CASTLINE</p>
+          <p style="margin:2px 0 0;font-size:20px;font-weight:700">내 구독</p>
+        </div>
+        <span class="chip chip-gold">시제품</span>
+      </div>
+      <div class="scroll">
+        <div class="sub">
+          <p style="margin:0;font-size:12px;color:#F6CA7A;font-weight:700">통합 구독 · 월 9,900원</p>
+          <p style="margin:6px 0 4px;font-size:16px;font-weight:700">입점한 모든 공식 캐릭터와 대화</p>
+          <p style="margin:0;font-size:12px" class="muted">작품마다 따로 결제하지 않아요 · 대화마다 재화가 빠지지 않아요</p>
+        </div>
+        <div class="demo-tag">처음이라면 <b style="color:#F2EFE6">카일</b> 방에 들어가 빨간 점선 대사를 눌러 보세요.</div>
+        <article class="card work">
+          <div class="cover">
+            <svg width="100%" height="120" viewBox="0 0 358 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="358" height="120" fill="#161B33"/><circle cx="300" cy="30" r="14" fill="#F2EFE6" opacity=".85"/><circle cx="40" cy="20" r="1.3" fill="#F2EFE6"/><circle cx="120" cy="12" r="1.1" fill="#F2EFE6"/><circle cx="200" cy="28" r="1.2" fill="#F2EFE6"/><ellipse cx="200" cy="60" rx="54" ry="16" fill="#3F4A75"/><ellipse cx="200" cy="69" rx="46" ry="7" fill="#2E3660"/><polygon points="0,120 358,120 240,86 118,86" fill="#262C4A"/></svg>
+            <span class="chip chip-mint" style="position:absolute;left:10px;top:10px">권리자 승인 공식 작품</span>
+          </div>
+          <p style="margin:0;font-size:16px;font-weight:700">『왕실 비행대』</p>
+          <p style="margin:2px 0 10px;font-size:12px" class="muted">로맨스 판타지 · 내가 읽은 곳: 20화</p>
+          <button class="char-row" data-go="chat">
+            <span class="avatar" style="background:#2E3660;color:#F6CA7A">카</span>
+            <span style="flex:1"><b style="font-size:14px">카일</b> <span class="chip chip-gold" style="margin-left:4px">공식</span><br><span class="muted" style="font-size:12px">왕실 비행대 기장 · 120번째 대화</span></span>
+            <span style="color:#F0B44C;font-size:20px">›</span>
+          </button>
+          <button class="char-row" data-toast="부기장 리안 방도 같은 구독으로 열려요 (시제품에서는 카일 방만 열려 있어요)">
+            <span class="avatar" style="background:#33283F;color:#D9C2F0">리</span>
+            <span style="flex:1"><b style="font-size:14px">리안</b> <span class="chip chip-gold" style="margin-left:4px">공식</span><br><span class="muted" style="font-size:12px">부기장 · 추가 결제 없음</span></span>
+            <span style="color:#F0B44C;font-size:20px">›</span>
+          </button>
+        </article>
+        <p style="margin:6px 16px 24px;font-size:11px;line-height:1.6" class="muted">이 화면의 작품과 캐릭터는 시연용입니다. 실제 서비스는 권리자가 승인한 작품만 입점합니다.</p>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="screen" id="s-chat">
+      <div class="hd">
+        <button class="icon-btn" data-go="home" aria-label="뒤로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2EFE6" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div style="flex:1;min-width:0">
+          <p class="brand">CASTLINE</p>
+          <p style="margin:1px 0 0;font-size:17px;font-weight:700">카일 <span class="chip chip-gold" style="vertical-align:2px">공식</span></p>
+          <p style="margin:1px 0 0;font-size:12px" class="muted">『왕실 비행대』 · 원작 <span class="readN">20</span>화 시점</p>
+        </div>
+        <button class="icon-btn" data-go="cards" aria-label="원작 설정 카드" title="원작 설정 카드"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F0B44C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+        <button class="icon-btn" data-go="journal" aria-label="이야기 기록장" title="이야기 기록장"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F0B44C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg></button>
+      </div>
+      <div class="scene">
+        <svg width="100%" height="132" viewBox="0 0 358 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="358" height="132" fill="#161B33"/><circle cx="300" cy="28" r="14" fill="#F2EFE6" opacity=".85"/><circle cx="40" cy="20" r="1.3" fill="#F2EFE6"/><circle cx="120" cy="12" r="1.1" fill="#F2EFE6"/><circle cx="190" cy="30" r="1.2" fill="#F2EFE6"/><polygon points="0,132 358,132 227,80 131,80" fill="#262C4A"/><polygon points="0,80 131,80 0,132" fill="#1C2140"/><polygon points="358,80 227,80 358,132" fill="#1C2140"/><g fill="#F0B44C"><circle cx="179" cy="126" r="3.4"/><circle cx="179" cy="110" r="2.8"/><circle cx="179" cy="97" r="2.2"/><circle cx="179" cy="88" r="1.7"/></g><rect x="40" y="44" width="56" height="38" fill="#2E3660"/><polygon points="40,44 68,24 96,44" fill="#4A5582"/><rect x="52" y="55" width="8" height="9" fill="#F0B44C" opacity=".85"/><rect x="74" y="55" width="8" height="9" fill="#F0B44C" opacity=".6"/><ellipse cx="236" cy="54" rx="44" ry="13" fill="#3F4A75"/><ellipse cx="236" cy="61" rx="38" ry="6" fill="#2E3660"/><rect x="146" y="98" width="16" height="30" rx="8" fill="#2A3156"/><circle cx="154" cy="91" r="7" fill="#C9B79C"/><rect x="118" y="104" width="13" height="25" rx="6" fill="#7A5A3A"/><circle cx="124" cy="98" r="6" fill="#D9C5A8"/></svg>
+        <span class="chip" style="position:absolute;left:10px;top:10px;background:rgba(20,21,28,.8);color:#F2EFE6;font-weight:500">장면 · 성의 비행장 · 밤</span>
+      </div>
+      <div class="scroll" id="chatScroll">
+        <div class="msgs" id="msgs">
+          <span class="divider">86번째 대화 · 3일 전</span>
+          <div class="b me">다음엔 비행장에서 보자.</div>
+          <div class="b ai">좋아. 보름밤, 비행장. 늦지 마.</div>
+          <span class="divider">120번째 대화 · 오늘</span>
+          <div class="b me">그래서 우리 어디서 보기로 했더라?</div>
+          <span class="hint" id="hint"><span class="pulse"></span>카일이 틀렸어요 · 대사를 눌러서 고치기</span>
+          <button class="b ai wrong" id="wrongLine">항구에서 보기로 했지?</button>
+        </div>
+      </div>
+      <div class="quick" id="quick">
+        <button data-say="21화에 무슨 일 생겨?">21화에 무슨 일 생겨?</button>
+        <button data-say="나 높은 데 무서운 거 기억해?">나 높은 데 무서운 거 기억해?</button>
+        <button data-say="보름밤에 뭐 하기로 했지?">보름밤에 뭐 하기로 했지?</button>
+      </div>
+      <form class="composer" id="composer">
+        <input id="input" placeholder="카일에게 말하기" autocomplete="off" aria-label="메시지">
+        <button class="send" aria-label="보내기">→</button>
+      </form>
+    </section>
+
+    <!-- CARDS -->
+    <section class="screen" id="s-cards">
+      <div class="hd">
+        <button class="icon-btn" data-go="chat" aria-label="뒤로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2EFE6" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div style="flex:1"><p class="brand">CASTLINE</p><p style="margin:1px 0 0;font-size:17px;font-weight:700">원작 설정 카드</p></div>
+      </div>
+      <div class="scroll">
+        <p style="margin:0 16px 12px;font-size:13px;line-height:1.55" class="muted">권리자가 승인한 설정이에요. 카일은 대사를 만들기 전에 이 카드를 먼저 읽어요.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;padding:0 16px 24px">
+          <article class="card gold">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;font-size:15px">캐릭터 · 카일</h2><span class="chip chip-mint">권리자 승인</span></div>
+            <div class="grid2"><span class="muted">직업</span><span>왕실 비행대 기장</span><span class="muted">성격</span><span>무뚝뚝하지만 약속은 꼭 지킴</span><span class="muted">말투</span><span>짧은 반말</span><span class="muted">관계</span><span>지수와 비행 훈련을 함께 하는 사이</span></div>
+          </article>
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;font-size:15px">내가 읽은 회차</h2><span class="chip chip-dim">팬이 직접 맞춤</span></div>
+            <p style="margin:0;font-size:22px;font-weight:700">원작 <span class="readN">20</span>화까지</p>
+            <p style="margin:4px 0 0;font-size:13px;line-height:1.5" class="muted" id="readNote">21화 이후 사건은 카일이 먼저 말하지 않아요</p>
+            <div class="stepper"><button id="readMinus" aria-label="한 화 줄이기">−</button><button id="readPlus" aria-label="한 화 늘리기">+</button><span class="muted" style="font-size:12px">바꾼 뒤 대화에서 "21화에 무슨 일 생겨?"를 물어보세요</span></div>
+          </article>
+          <article class="card">
+            <h2 style="margin:0 0 8px;font-size:15px">세계 규칙</h2>
+            <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7"><li>왕실 비행장은 밤에만 문을 연다</li><li>비행선은 기장의 허락 없이 못 탄다</li></ul>
+          </article>
+          <article class="card" style="font-size:13px;line-height:1.55"><b>지수와 나눈 사건은 여기 섞이지 않아요.</b> <span class="muted">설정 카드는 모든 팬이 같고, 팬마다의 이야기는 기록장에 따로 쌓여요.</span></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOURNAL -->
+    <section class="screen" id="s-journal">
+      <div class="hd">
+        <button class="icon-btn" data-go="chat" aria-label="뒤로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2EFE6" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div style="flex:1"><p class="brand">CASTLINE</p><p style="margin:1px 0 0;font-size:17px;font-weight:700">이야기 기록장</p><p style="margin:1px 0 0;font-size:12px" class="muted">지수와 카일의 방에만 저장</p></div>
+      </div>
+      <div style="margin:0 16px 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none">
+        <div class="card"><p style="margin:0;font-size:12px" class="muted">진행한 대화</p><p style="margin:3px 0 0;font-size:20px;font-weight:700">120번째</p></div>
+        <div class="card"><p style="margin:0;font-size:12px" class="muted">기록된 사건</p><p style="margin:3px 0 0;font-size:20px;font-weight:700"><span id="evCount">3</span>개</p></div>
+      </div>
+      <div class="scroll"><div id="evList" style="display:flex;flex-direction:column;gap:10px;padding:0 16px 12px"></div></div>
+      <div style="padding:8px 16px 18px;display:flex;gap:8px;flex:none">
+        <button class="big-btn" style="flex:1;border:1px solid #333747;background:#1E2029" id="addEv">사건 직접 추가</button>
+        <button class="big-btn" style="flex:1;background:#F0B44C;color:#1A1408" data-go="chat">이야기 이어가기</button>
+      </div>
+    </section>
+
+    <!-- SHEET -->
+    <div class="dim" id="dim"></div>
+    <div class="sheet" id="sheet">
+      <div class="grab"></div>
+      <p style="margin:0 0 2px;font-size:15px;font-weight:700">이 대사, 기록에서 맞는 사건을 고르세요</p>
+      <p style="margin:0 0 12px;font-size:12px" class="muted">다시 길게 설명하지 않아도 돼요. 고르면 카일이 바로 고쳐 말해요.</p>
+      <div id="opts"></div>
+      <button class="big-btn" style="background:#20232D;color:#A7A9B6;margin-top:4px" id="sheetClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var state={read:20,fixed:false,lastHot:null,events:[
+    {id:'e86',when:'3일 전 · 86번째 대화',title:'비행장 약속',body:'다음 보름밤, 비행장에서 만나 첫 비행을 하기로 했다. 카일이 지도를 챙겨 오라고 했다.'},
+    {id:'e52',when:'5일 전 · 52번째 대화',title:'지수의 고소공포증을 알게 됨',body:'카일은 낮게 나는 연습부터 하자고 했다.'},
+    {id:'e18',when:'1주 전 · 18번째 대화',title:'비행장에서 재회',body:'카일이 먼저 지수를 알아봤다.'}
+  ]};
+
+  function go(name){
+    document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+    $('#s-'+name).classList.add('on');
+    closeSheet();
+    if(name==='journal')renderEvents();
+    if(name==='chat')scrollChat();
+  }
+  document.addEventListener('click',function(e){
+    var g=e.target.closest('[data-go]'); if(g){go(g.getAttribute('data-go'));return}
+    var t=e.target.closest('[data-toast]'); if(t){toast(t.getAttribute('data-toast'));return}
+    var q=e.target.closest('[data-say]'); if(q){say(q.getAttribute('data-say'));return}
+  });
+
+  var toastT;
+  function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
+
+  function scrollChat(){var s=$('#chatScroll');setTimeout(function(){s.scrollTop=s.scrollHeight},30)}
+  function add(html,cls,tag){var el=document.createElement(tag||'div');el.className=cls;el.innerHTML=html;$('#msgs').appendChild(el);scrollChat();return el}
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  /* fix wrong line */
+  $('#wrongLine').addEventListener('click',function(){if(!state.fixed)openSheet()});
+  function openSheet(){
+    var box=$('#opts');box.innerHTML='';
+    state.events.forEach(function(ev,i){
+      var b=document.createElement('button');b.className='opt'+(ev.id==='e86'?' rec':'');
+      b.innerHTML='<span class="radio"></span><span style="flex:1"><b style="font-size:14px">'+esc(ev.title)+'</b>'+(ev.id==='e86'?' <span class="chip chip-gold">추천</span>':'')+'<br><span class="muted" style="font-size:12px">'+esc(ev.when)+'</span></span>';
+      b.onclick=function(){pick(ev)};box.appendChild(b);
+    });
+    $('#dim').classList.add('on');$('#sheet').classList.add('on');
+  }
+  function closeSheet(){$('#dim').classList.remove('on');$('#sheet').classList.remove('on')}
+  $('#dim').onclick=closeSheet;$('#sheetClose').onclick=closeSheet;
+
+  function pick(ev){
+    if(ev.id!=='e86'){toast('이 사건은 만날 장소와 관련이 없어요. 다른 기록을 골라 보세요');return}
+    closeSheet();state.fixed=true;state.lastHot='e86';
+    $('#wrongLine').classList.add('fixed');$('#hint').remove();
+    var ty=add('<i></i><i></i><i></i>','typing');
+    setTimeout(function(){
+      ty.remove();
+      add('비행장에서 기다릴게. 지난번 지도도 챙겨 와.','b ai');
+      add('86번째 대화 기록을 반영해 다시 말함','chip chip-mint meta','span');
+      toast('기록장에 반영됐어요 · 다음 대화에도 기억해요');
+    },900);
+  }
+
+  /* free chat with canned replies */
+  var fallback=['…그래. 계속 말해 봐.','기장은 약속을 어기지 않아.','바람이 좋다. 오늘은 날기 좋은 밤이야.'];var fi=0;
+  function reply(text){
+    var t=text.replace(/\s/g,'');
+    if(/21화|다음화|뒷이야기|결말|스포/.test(t)){
+      if(state.read>=21)return{say:'21화? 그날 비행선이 처음 떴지. 너도 읽었으니까 말해도 되겠다.',chip:'읽은 회차('+state.read+'화)까지의 이야기만 말함'};
+      return{say:'그건 아직 네가 안 읽은 이야기야. '+state.read+'화까지 읽었잖아. 직접 확인해.',chip:'안 읽은 회차는 말하지 않음 · 원작 '+state.read+'화 시점'};
+    }
+    if(/무서|고소|높은데|높은곳/.test(t))return{say:'52번째 대화에서 말했잖아. 그러니까 낮게 나는 연습부터 하자.',chip:'52번째 대화 기록을 기억함'};
+    if(/보름|약속|비행장|어디/.test(t)){
+      if(state.fixed)return{say:'보름밤, 비행장. 지도 챙겨 오는 거 잊지 마.',chip:'고친 기록(86번째 대화)을 계속 기억함'};
+      return{say:'항구… 아니었나? 기억이 흐릿하네.',chip:'위의 빨간 대사부터 고쳐 보세요'};
+    }
+    return{say:fallback[(fi++)%fallback.length]};
+  }
+  function say(text){
+    if(!text.trim())return;
+    add(esc(text),'b me');
+    var ty=add('<i></i><i></i><i></i>','typing');
+    var r=reply(text);
+    setTimeout(function(){ty.remove();add(esc(r.say),'b ai');if(r.chip)add(esc(r.chip),'chip chip-mint meta','span')},800);
+  }
+  $('#composer').addEventListener('submit',function(e){e.preventDefault();var i=$('#input');say(i.value);i.value=''});
+
+  /* read episode stepper */
+  function setRead(n){
+    state.read=Math.max(1,Math.min(40,n));
+    document.querySelectorAll('.readN').forEach(function(s){s.textContent=state.read});
+    $('#readNote').textContent=(state.read+1)+'화 이후 사건은 카일이 먼저 말하지 않아요';
+  }
+  $('#readMinus').onclick=function(){setRead(state.read-1)};
+  $('#readPlus').onclick=function(){setRead(state.read+1)};
+
+  /* journal */
+  function renderEvents(){
+    var list=$('#evList');list.innerHTML='';
+    state.events.forEach(function(ev){
+      var d=document.createElement('div');d.className='ev'+(state.lastHot===ev.id?' hot':'');
+      d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="muted" style="font-size:12px">'+esc(ev.when)+'</span>'+(state.lastHot===ev.id?'<span style="font-size:11px;color:#F6CA7A">방금 대사에 반영</span>':'')+'</div><h3>'+esc(ev.title)+'</h3><p class="body">'+esc(ev.body)+'</p><div class="row-btns"><button class="small edit">내용 고치기</button></div>';
+      d.querySelector('.edit').onclick=function(){editEvent(d,ev)};
+      list.appendChild(d);
+    });
+    $('#evCount').textContent=state.events.length;
+  }
+  function editEvent(d,ev){
+    var p=d.querySelector('.body');var ta=document.createElement('textarea');ta.value=ev.body;p.replaceWith(ta);ta.focus();
+    var btns=d.querySelector('.row-btns');btns.innerHTML='<button class="small primary save">저장</button><button class="small cancel">취소</button>';
+    btns.querySelector('.save').onclick=function(){ev.body=ta.value.trim()||ev.body;renderEvents();toast('고친 내용으로 다음 대사를 만들어요')};
+    btns.querySelector('.cancel').onclick=renderEvents;
+  }
+  $('#addEv').onclick=function(){
+    var n=state.events.length;
+    state.events.unshift({id:'u'+n,when:'방금 · 직접 추가',title:'새 사건',body:'여기에 기억해 둘 일을 적어 보세요.'});
+    renderEvents();
+    var first=$('#evList .ev');if(first)editEvent(first,state.events[0]);
+  };
+
+  setRead(20);
+})();
+</script>
+</body>
+</html>
